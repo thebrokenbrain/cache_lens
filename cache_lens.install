@@ -1,0 +1,57 @@
+<?php
+
+/**
+ * @file
+ * Status report and uninstall hooks for the Cache Lens module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Hook\Attribute\LegacyRequirementsHook;
+use Drupal\cache_lens\StatusRequirements;
+use Drupal\cache_lens\Storage\SampleStorageFactory;
+use Drupal\cache_lens\Storage\SampleStorageInterface;
+
+/**
+ * Implements hook_requirements().
+ *
+ * Serves Drupal 10 and Drupal 11 up to 11.2. From 11.3 core collects these
+ * rows through hook_runtime_requirements() instead, and the attribute below
+ * stops this function being called at all rather than merely silencing a
+ * deprecation notice — which is why the replacement has to exist as well.
+ *
+ * @see \Drupal\cache_lens\Hook\CacheLensRequirements
+ */
+#[LegacyRequirementsHook]
+function cache_lens_requirements(string $phase): array {
+  // Everything reported here is a runtime fact, and the module's own services
+  // only exist in the container once it is installed.
+  if ($phase !== 'runtime') {
+    return [];
+  }
+
+  return (new StatusRequirements())->build();
+}
+
+/**
+ * Implements hook_uninstall().
+ *
+ * Stored samples contain cache IDs, so they are discarded rather than left in
+ * shared memory or on disk after the module that produced them is gone.
+ */
+function cache_lens_uninstall(): void {
+  try {
+    // Both storages, not only the one this process would have selected: with
+    // the default 'auto' setting the web server and the command line can each
+    // have been writing to a different one.
+    foreach (SampleStorageFactory::createAll() as $storage) {
+      if ($storage instanceof SampleStorageInterface && $storage->isAvailable()) {
+        $storage->clear();
+      }
+    }
+  }
+  catch (\Throwable) {
+    // Samples expire on their own, so a failure to remove them early is not
+    // worth aborting an uninstall that has otherwise succeeded.
+  }
+}
