@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="cache_lens">
+  <description>PHP CodeSniffer configuration for the Cache Lens module.</description>
+
+  <!--
+    Paths are resolved relative to this file, so the same command works from
+    the module directory and from a site root pointed at this ruleset.
+  -->
+  <file>.</file>
+
+  <!-- Third party code is never ours to fix. -->
+  <exclude-pattern>*/vendor/*</exclude-pattern>
+  <exclude-pattern>*/node_modules/*</exclude-pattern>
+
+  <!-- Keep the extensions in alphabetic order like core does. -->
+  <arg name="extensions" value="engine,inc,install,module,php,profile,test,theme,yml"/>
+  <arg name="colors"/>
+  <arg name="parallel" value="10"/>
+
+  <!--
+    Show the sniff code alongside every message: a failing pipeline should name
+    the rule to fix rather than only the line it fired on.
+  -->
+  <arg value="sp"/>
+
+  <rule ref="Drupal"/>
+  <rule ref="DrupalPractice"/>
+
+</ruleset>

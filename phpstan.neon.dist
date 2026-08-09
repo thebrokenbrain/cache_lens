@@ -1,0 +1,151 @@
+# PHPStan configuration for the Cache Lens module.
+#
+# Run it from a Drupal site that has the module in place, because phpstan-drupal
+# discovers the Drupal root from the analysed paths and needs core on disk:
+#
+#   vendor/bin/phpstan analyse -c web/modules/contrib/cache_lens/phpstan.neon.dist
+#
+# The phpstan-drupal and deprecation rule sets are pulled in by
+# phpstan/extension-installer, which is one of this module's dev requirements.
+# Including their neon files here as well makes PHPStan load each rule set twice
+# and refuse to run, so they are deliberately absent.
+
+parameters:
+
+  # Level 5 rather than 6. The module is built almost entirely out of decorators
+  # of core cache interfaces, and those interfaces declare their parameters
+  # without types; a decorator cannot add one without narrowing a signature it
+  # is bound to. Level 6 would also demand array value types that Drupal's
+  # docblock standard does not express, which would buy annotations rather than
+  # correctness.
+  level: 5
+
+  # The declared floor in composer.json. Pinning it keeps the analysis honest
+  # about what the oldest supported runtime accepts.
+  phpVersion: 80300
+
+  # Drupal's docblocks describe the common case rather than the exhaustive one,
+  # so treating them as certainties turns every defensive check into a reported
+  # error. Type declarations are still trusted.
+  treatPhpDocTypesAsCertain: false
+
+  paths:
+    - .
+
+  excludePaths:
+    analyseAndScan:
+      - vendor
+      - node_modules
+    analyse:
+      # These two classes exist solely to declare an interface that arrived
+      # after Drupal 10. On the primary target the interface is genuinely
+      # absent, which PHPStan reports as an unknown interface and refuses to
+      # let anything suppress. The service provider only ever selects them when
+      # core declares the interface, and the kernel tests cover that choice.
+      - src/Cache/InstrumentedCacheTagsChecksumPreload.php
+      - src/Cache/InstrumentedCacheTagsChecksumPurge.php
+
+  fileExtensions:
+    - php
+    - install
+    - module
+
+  # Every entry below must keep earning its place. The ones that only apply to
+  # one core branch opt out individually via reportUnmatched.
+  reportUnmatchedIgnoredErrors: true
+
+  ignoreErrors:
+    # Drupal 11 added getMultiple() to VariationCacheInterface. The decorator
+    # declares it unconditionally so a single class satisfies both branches,
+    # which analyses as a pointless guard on 11 and as an unknown method on 10.
+    -
+      message: '#^Call to function method_exists\(\) with .*getMultiple.* will always evaluate to (?:true|false)\.$#'
+      path: src/Cache/InstrumentedVariationCache.php
+      reportUnmatched: false
+    -
+      message: '#^Call to an undefined method Drupal\\Core\\Cache\\VariationCacheInterface::getMultiple\(\)\.$#'
+      path: src/Cache/InstrumentedVariationCache.php
+      reportUnmatched: false
+
+    # The checksum provider is decorated at container build time, so the
+    # concrete class PHPStan resolves from the service map is never the one
+    # actually handed out at runtime. Checking for the decorator is the whole
+    # point of these two call sites.
+    -
+      message: '#^Instanceof between .*CacheTagsChecksum.* and Drupal\\cache_lens\\Cache\\InstrumentedCacheTagsChecksum will always evaluate to false\.$#'
+      paths:
+        - src/Audit/ConfigurationAudit.php
+        - src/Report/RequestCollector.php
+      reportUnmatched: false
+
+    # Cache bins are resolved by a service id only known at runtime, so the
+    # analyser cannot see that a wrapped bin can come back.
+    -
+      message: '#^Instanceof between .* and Drupal\\cache_lens\\Cache\\InstrumentedBackend will always evaluate to false\.$#'
+      path: src/Audit/ConfigurationAudit.php
+      reportUnmatched: false
+
+    # The wrapper forwards anything the cache interfaces do not cover through
+    # __call, which is exactly what this assertion exercises.
+    -
+      message: '#^Call to an undefined method Drupal\\cache_lens\\Cache\\InstrumentedBackend::getInvalidatedTags\(\)\.$#'
+      path: tests/src/Kernel/CacheTagsForwardingTest.php
+
+    # A PHPUnit double satisfies the interface at runtime; the analyser sees
+    # only the MockObject wrapper it is returned in.
+    -
+      message: '#expects Drupal\\Core\\Cache\\CacheBackendInterface, PHPUnit\\Framework\\MockObject\\MockObject given\.$#'
+      path: tests/src/Unit/BackendProfileTest.php
+
+    # Two attributes are declared for the newer branch on purpose. Drupal 11.3
+    # deprecates the shapes that lack them and will make them an error in 12,
+    # while Drupal 10 ships neither attribute class. PHP only resolves an
+    # attribute when something reflects on it, and nothing on Drupal 10 does,
+    # so declaring them costs nothing on the primary target. Verified by the
+    # suite passing on both branches.
+    -
+      message: '#^Attribute class Drupal\\Core\\Hook\\Attribute\\LegacyRequirementsHook does not exist\.$#'
+      path: cache_lens.install
+      reportUnmatched: false
+
+    # Same reasoning for the OOP replacement. From Drupal 11.3 the attribute
+    # above stops the procedural hook running, so this class is what keeps the
+    # module in the status report; on Drupal 10 nothing reflects on it.
+    -
+      message: '#^Attribute class Drupal\\Core\\Hook\\Attribute\\Hook does not exist\.$#'
+      path: src/Hook/CacheLensRequirements.php
+      reportUnmatched: false
+
+    # The severity enum arrived in Drupal 11.2 and is guarded with enum_exists()
+    # before it is touched. Drupal 10 still wants the integer constants, which
+    # is the branch where the analyser cannot resolve the class.
+    -
+      message: '#^Class Drupal\\Core\\Extension\\Requirement\\RequirementSeverity not found\.$#'
+      path: src/StatusRequirements.php
+      reportUnmatched: false
+
+    # Requirements are collected through a procedural hook on one branch and an
+    # attribute on the other, and neither hands the builder a container. The
+    # service is resolved defensively and the failure is reported as the
+    # requirement itself.
+    -
+      message: '#^\\Drupal calls should be avoided in classes, use dependency injection instead$#'
+      path: src/StatusRequirements.php
+    -
+      message: '#^Attribute class PHPUnit\\Framework\\Attributes\\RunTestsInSeparateProcesses does not exist\.$#'
+      paths:
+        - tests/src/Kernel/*
+        - tests/src/Functional/*
+      reportUnmatched: false
+
+    # invalidateAll() is deprecated as of Drupal 11.2 but remains on
+    # CacheBackendInterface, so the wrapper still has to implement and forward
+    # it, and that forwarding still has to be tested. Exercising a deprecated
+    # method deliberately is the point of these two assertions; the wrapper
+    # neither raises nor swallows the upstream notice.
+    -
+      message: '#^Call to deprecated method invalidateAll\(\) of interface Drupal\\Core\\Cache\\CacheBackendInterface#'
+      paths:
+        - tests/src/Kernel/CacheFactoryDecorationTest.php
+        - tests/src/Kernel/FailOpenTest.php
+      reportUnmatched: false
