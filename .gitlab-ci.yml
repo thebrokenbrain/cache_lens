@@ -1,0 +1,32 @@
+################
+# GitLab CI for Cache Lens.
+#
+# The three includes below are the Drupal Association's shared templates. They
+# are maintained centrally and follow core development, so a pipeline built on
+# them keeps working as core moves. The full documentation is at
+# https://project.pages.drupalcode.org/gitlab_templates/
+################
+
+include:
+  - project: $_GITLAB_TEMPLATES_REPO
+    ref: $_GITLAB_TEMPLATES_REF
+    file:
+      - '/includes/include.drupalci.main.yml'
+      - '/includes/include.drupalci.variables.yml'
+      - '/includes/include.drupalci.workflows.yml'
+
+variables:
+  # The module supports both branches and the suite is expected to pass on
+  # each, so the next major is tested rather than skipped. The measurements
+  # differ between Drupal 10 and 11 by design — core changed the machinery
+  # being measured — and the tests assert behaviour rather than figures, so
+  # they hold on both.
+  OPT_IN_TEST_NEXT_MAJOR: '1'
+
+  # PHPStan picks up phpstan.neon.dist on its own, and that file is where the
+  # level, the PHP floor and the per-branch ignores are decided and explained.
+  # Nothing here should override it.
+  #
+  # The suite is expected to be green, so a failing static analysis job fails
+  # the pipeline rather than being reported and ignored.
+  _PHPSTAN_ALLOW_FAILURE: '0'
