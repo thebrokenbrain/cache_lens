@@ -1,0 +1,14 @@
+cache_lens.report:
+  title: 'Samples'
+  route_name: cache_lens.report
+  base_route: cache_lens.report
+
+cache_lens.route:
+  title: 'By page'
+  route_name: cache_lens.route
+  base_route: cache_lens.report
+
+cache_lens.audit:
+  title: 'Configuration audit'
+  route_name: cache_lens.audit
+  base_route: cache_lens.report

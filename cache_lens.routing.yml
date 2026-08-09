@@ -1,0 +1,65 @@
+cache_lens.report:
+  path: '/admin/reports/cache-lens'
+  defaults:
+    _controller: '\Drupal\cache_lens\Controller\ReportController::overview'
+    _title: 'Cache Lens'
+  requirements:
+    _permission: 'view cache lens reports'
+
+cache_lens.sample:
+  path: '/admin/reports/cache-lens/sample/{sample}'
+  defaults:
+    _controller: '\Drupal\cache_lens\Controller\ReportController::sample'
+    _title: 'Request detail'
+  requirements:
+    _permission: 'view cache lens reports'
+    sample: '[a-zA-Z0-9_-]+'
+
+cache_lens.route:
+  path: '/admin/reports/cache-lens/page'
+  defaults:
+    _controller: '\Drupal\cache_lens\Controller\ReportController::route'
+    _title: 'This page across samples'
+  requirements:
+    _permission: 'view cache lens reports'
+
+cache_lens.audit:
+  path: '/admin/reports/cache-lens/audit'
+  defaults:
+    _controller: '\Drupal\cache_lens\Controller\ReportController::audit'
+    _title: 'Cache configuration audit'
+  requirements:
+    _permission: 'view cache lens reports'
+
+cache_lens.settings:
+  path: '/admin/config/development/cache-lens'
+  defaults:
+    _form: '\Drupal\cache_lens\Form\SettingsForm'
+    _title: 'Cache Lens'
+  requirements:
+    _permission: 'administer cache lens'
+
+cache_lens.clear:
+  path: '/admin/reports/cache-lens/clear'
+  defaults:
+    _form: '\Drupal\cache_lens\Form\ClearSamplesForm'
+    _title: 'Discard stored samples'
+  requirements:
+    _permission: 'administer cache lens'
+
+cache_lens.export:
+  path: '/admin/reports/cache-lens/export'
+  defaults:
+    _controller: '\Drupal\cache_lens\Controller\ExportController::all'
+    _title: 'Export measurements'
+  requirements:
+    _permission: 'view cache lens reports'
+
+cache_lens.export_sample:
+  path: '/admin/reports/cache-lens/sample/{sample}/export'
+  defaults:
+    _controller: '\Drupal\cache_lens\Controller\ExportController::one'
+    _title: 'Export this request'
+  requirements:
+    _permission: 'view cache lens reports'
+    sample: '[a-zA-Z0-9_-]+'

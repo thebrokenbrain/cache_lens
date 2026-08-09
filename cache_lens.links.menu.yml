@@ -1,0 +1,11 @@
+cache_lens.report:
+  title: 'Cache Lens'
+  description: 'Cache round trips per request, by bin and by tier.'
+  route_name: cache_lens.report
+  parent: system.admin_reports
+
+cache_lens.settings:
+  title: 'Cache Lens'
+  description: 'Status of the cache instrumentation.'
+  route_name: cache_lens.settings
+  parent: system.admin_config_development

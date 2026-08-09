@@ -1,0 +1,10 @@
+report:
+  version: VERSION
+  css:
+    component:
+      css/cache_lens.css: {}
+  js:
+    js/cache_lens.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
