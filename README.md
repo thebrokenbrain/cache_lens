@@ -931,7 +931,10 @@ workload.** Drupal 11 changed the machinery being measured:
   future, and while it is in the future the fast tier is neither read nor
   written. So on Drupal 11 a request that writes to a chained bin and then
   reads it will legitimately show zero L1 reads, where the same request on
-  Drupal 10 shows an L1 hit. Every sample records the core version it was taken
+  Drupal 10 shows an L1 read that is then discarded: Drupal 10 does write the
+  item to the fast tier, but only after stamping the timestamp a millisecond
+  ahead, so the entry is born older than the stamp and counts as `l1_stale`
+  rather than as a hit. Every sample records the core version it was taken
   on so you can tell which behaviour you are looking at, but the report does
   not adjust any figure for it.
 - `VariationCacheInterface::getMultiple()` was added, and `RenderCache` batches
