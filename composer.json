@@ -1,0 +1,56 @@
+{
+    "name": "drupal/cache_lens",
+    "description": "Measures cache round trips per request with Drupal semantics and audits the cache configuration.",
+    "type": "drupal-module",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://www.drupal.org/project/cache_lens",
+    "keywords": [
+        "Drupal",
+        "cache",
+        "performance",
+        "profiling",
+        "redis",
+        "memcache"
+    ],
+    "support": {
+        "issues": "https://www.drupal.org/project/issues/cache_lens",
+        "source": "https://git.drupalcode.org/project/cache_lens",
+        "docs": "https://www.drupal.org/docs/contributed-modules/cache-lens"
+    },
+    "require": {
+        "php": ">=8.3"
+    },
+    "require-dev": {
+        "drupal/coder": "^8.3.26 || ^9.0",
+        "drush/drush": "^12.5 || ^13",
+        "mglaman/phpstan-drupal": "^1.2.11 || ^2.0",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^1.11 || ^2.0",
+        "phpstan/phpstan-deprecation-rules": "^1.2 || ^2.0",
+        "phpunit/phpunit": "^10.5 || ^11.5"
+    },
+    "suggest": {
+        "drupal/redis": "Adds Redis specific configuration checks to the audit, and lets the round trip counts be verified against what the server reports.",
+        "drupal/memcache": "Round trip counts for the Memcache backend are derived from verified per-operation behaviour rather than estimated."
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "scripts": {
+        "lint": "phpcs",
+        "lint-fix": "phpcbf",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "check": [
+            "@lint",
+            "@analyse"
+        ]
+    },
+    "scripts-descriptions": {
+        "lint": "Checks the module against the Drupal and DrupalPractice coding standards.",
+        "lint-fix": "Fixes the coding standard violations that can be fixed automatically.",
+        "analyse": "Runs the static analysis, including the deprecation rules.",
+        "check": "Runs the coding standards and the static analysis in one go."
+    }
+}

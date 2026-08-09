@@ -1,0 +1,24 @@
+<?php
+
+/**
+ * @file
+ * Cache round trip instrumentation with Drupal semantics.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function cache_lens_help(string $route_name, RouteMatchInterface $route_match): string {
+  return match ($route_name) {
+    'help.page.cache_lens' => '<p>' . t('Cache Lens records how many times a request leaves the PHP process to reach the cache, which bins and tiers were involved, and how much of the request was spent waiting. It also audits the cache configuration for settings that quietly cost round trips.') . '</p>'
+      . '<p>' . t('Sampling is controlled entirely from settings.php, so it can be turned off while the site is down and cannot be changed from the administration interface.') . '</p>',
+    'cache_lens.report' => '<p>' . t('Each row is one request that was measured. The status tells you whether anything stands out; open a row for the reasoning behind it. Trips to the cache are the times the page had to leave PHP to ask a cache server for something, which is what a remote cache bills for — reads answered from memory inside the process never leave and cost nothing.') . '</p>',
+    'cache_lens.route' => '<p>' . t('Medians across every sample of each page. A single request tells you very little, because page timings move around on their own; this is what a change should be judged against.') . '</p>',
+    'cache_lens.audit' => '<p>' . t('These checks read the running configuration. They need no sampling and cost nothing, and several of the answers are a single line in settings.php.') . '</p>',
+    default => '',
+  };
+}

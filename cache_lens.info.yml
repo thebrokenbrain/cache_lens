@@ -1,0 +1,11 @@
+name: Cache Lens
+type: module
+description: 'Measures how many round trips a request makes to the cache, which bins and tiers are involved, and audits the cache configuration for costly misconfigurations.'
+package: Development
+core_version_requirement: ^10.2 || ^11
+# Declared here as well as in composer.json. Without it Drupal happily enables
+# the module on a PHP it was never tested against whenever it arrives by
+# tarball or git rather than through Composer, and the three places that state
+# a floor disagree with each other.
+php: 8.3
+configure: cache_lens.settings

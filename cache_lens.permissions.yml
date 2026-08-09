@@ -1,0 +1,9 @@
+view cache lens reports:
+  title: 'View Cache Lens reports'
+  description: 'Cache IDs can contain request data, so this permission exposes diagnostic detail about traffic served by the site.'
+  restrict access: TRUE
+
+administer cache lens:
+  title: 'Administer Cache Lens'
+  description: 'Discard stored samples and view the module status page.'
+  restrict access: TRUE
