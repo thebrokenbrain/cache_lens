@@ -1,0 +1,63 @@
+services:
+  # The sampling decision. Built from settings.php and the raw environment so
+  # it works before the container exists, which is when bootstrap bins are
+  # instantiated.
+  cache_lens.sampler:
+    class: Drupal\cache_lens\Sampler\SettingsSampler
+    factory: ['Drupal\cache_lens\Sampler\SettingsSampler', 'createFromEnvironment']
+
+  # A collecting recorder when the request is sampled, an empty one otherwise.
+  cache_lens.recorder:
+    class: Drupal\cache_lens\Recorder\RecorderInterface
+    factory: ['Drupal\cache_lens\Recorder\RecorderFactory', 'create']
+    arguments: ['@cache_lens.sampler']
+
+  cache_lens.cid_redactor:
+    class: Drupal\cache_lens\Report\CidRedactor
+    factory: ['Drupal\cache_lens\Report\CidRedactorFactory', 'create']
+
+  cache_lens.storage:
+    class: Drupal\cache_lens\Storage\SampleStorageInterface
+    factory: ['Drupal\cache_lens\Storage\SampleStorageFactory', 'create']
+
+  cache_lens.analyzer:
+    class: Drupal\cache_lens\Report\SampleAnalyzer
+    arguments: ['@cache_lens.cid_redactor']
+
+  cache_lens.collector:
+    class: Drupal\cache_lens\Report\RequestCollector
+    arguments:
+      - '@cache_lens.sampler'
+      - '@cache_lens.recorder'
+      - '@cache_lens.analyzer'
+      - '@cache_lens.storage'
+      - '@request_stack'
+      - '@current_user'
+      - '@current_route_match'
+      - '@service_container'
+    tags:
+      - { name: needs_destruction }
+
+  cache_lens.response_subscriber:
+    class: Drupal\cache_lens\EventSubscriber\ResponseSubscriber
+    arguments: ['@cache_lens.collector']
+    tags:
+      - { name: event_subscriber }
+
+  cache_lens.audit:
+    class: Drupal\cache_lens\Audit\ConfigurationAudit
+    arguments: ['@service_container', '%cache_bins%']
+
+  cache_lens.diagnosis:
+    class: Drupal\cache_lens\Report\DiagnosisEngine
+
+  cache_lens.route_aggregator:
+    class: Drupal\cache_lens\Report\RouteAggregator
+
+  cache_lens.exporter:
+    class: Drupal\cache_lens\Report\Exporter
+    arguments:
+      - '@cache_lens.storage'
+      - '@cache_lens.audit'
+      - '@cache_lens.diagnosis'
+      - '@cache_lens.route_aggregator'
